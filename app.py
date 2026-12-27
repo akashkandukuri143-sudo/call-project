@@ -93,6 +93,7 @@ ROUTES = [
     ("GET", r"/dashboard", dashboard),
     ("GET", r"/students", lambda: rows("SELECT * FROM students")),
     ("POST", r"/students", add_student),
+    ("GET", r"/tasks", lambda: rows("SELECT * FROM tasks ORDER BY id DESC")),
     ("POST", r"/tasks", add_task),
     ("POST", r"/tasks/(\d+)/start", lambda i, b: start_task(i)),
     ("GET", r"/calls", lambda: rows("SELECT id,task_id,student_id,state FROM calls")),
@@ -110,6 +111,16 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(out)))
         self.end_headers()
         self.wfile.write(out)
+
+    def send_dashboard_page(self, include_body=True):
+        with open(os.path.join(os.path.dirname(__file__), "dashboard.html"), "rb") as page:
+            out = page.read()
+        self.send_response(200)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Content-Length", str(len(out)))
+        self.end_headers()
+        if include_body:
+            self.wfile.write(out)
 
     def handle_any(self, method):
         for m, pattern, fn in ROUTES:
@@ -131,7 +142,16 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send(400, {"error": str(e)})
         self.send(404, {"error": "no such route"})
 
-    def do_GET(self): self.handle_any("GET")
+    def do_GET(self):
+        if self.path in ("/", "/dashboard.html"):
+            return self.send_dashboard_page()
+        self.handle_any("GET")
+
+    def do_HEAD(self):
+        if self.path in ("/", "/dashboard.html"):
+            return self.send_dashboard_page(include_body=False)
+        self.send_error(404)
+
     def do_POST(self): self.handle_any("POST")
 
 if __name__ == "__main__":

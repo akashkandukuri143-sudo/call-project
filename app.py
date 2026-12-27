@@ -1,5 +1,5 @@
 """College AI Call Desk: demo backend with SIMULATED calls. Run: python3 app.py"""
-import json, re, sqlite3
+import json, os, re, sqlite3
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
 db = sqlite3.connect("calls.db")

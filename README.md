@@ -1,6 +1,9 @@
-# College AI Call Desk backend (demo)
-1. `python3 app.py`  (Python 3, nothing to install)
-2. In another terminal: `python3 demo.py`
+# call-project
+
+## College AI Call Desk backend (demo)
+
+1. Run `python app.py` (Python 3, nothing to install)
+2. In another terminal, run `python demo.py`
 
 Flow: add students -> create task -> start -> parent replies -> staff request -> resolve
 
